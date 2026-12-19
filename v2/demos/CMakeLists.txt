@@ -51,6 +51,7 @@ libhal_apply_compile_options(startup_code)
 
 set(DEMOS
     apa102
+    ws2812b
 )
 
 foreach(demo IN LISTS DEMOS)

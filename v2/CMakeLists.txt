@@ -29,8 +29,10 @@ libhal_add_library(display
         modules/hal.display.cppm
         modules/apa102.cppm
         modules/color.cppm
+        modules/ws2812b.cppm
     SOURCES
         src/apa102.cpp
+        src/ws2812b.cpp
 )
 
 target_link_libraries(display
@@ -44,6 +46,7 @@ libhal_install_library(display NAMESPACE libhal PACKAGE_NAME libhal-display)
 libhal_add_tests(display
     TEST_NAMES
         apa102
+        ws2812b
     MODULES
         tests/test_display.cppm
     LINK_LIBRARIES

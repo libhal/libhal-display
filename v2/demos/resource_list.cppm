@@ -22,6 +22,9 @@ export namespace resources {
 // convert to it.
 hal::static_ref<hal::steady_clock> clock();
 hal::static_ref<hal::output_pin> status_led();
+// The bus itself, for drivers that need it to themselves. spi_channel() is a
+// device on the same bus, so a demo uses one or the other.
+hal::static_ref<hal::raw_spi_bus> spi_bus();
 hal::static_ref<hal::spi_channel> spi_channel();
 }  // namespace resources
 
