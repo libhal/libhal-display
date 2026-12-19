@@ -12,6 +12,20 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-int main()
-{
-}
+export module display_demos;
+
+import hal;
+
+export namespace resources {
+// Each function returns a driver that the platform file keeps in static
+// storage. static_ref proves that at compile time: a non-static object won't
+// convert to it.
+hal::static_ref<hal::steady_clock> clock();
+hal::static_ref<hal::output_pin> status_led();
+hal::static_ref<hal::spi_channel> spi_channel();
+}  // namespace resources
+
+// The platform file implements initialize_platform(), and each application
+// file implements application().
+export void initialize_platform();
+export void application();
