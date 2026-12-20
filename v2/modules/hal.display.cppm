@@ -24,3 +24,4 @@ export module hal.display;
 
 export import :apa102;
 export import :color;
+export import :ws2812b;

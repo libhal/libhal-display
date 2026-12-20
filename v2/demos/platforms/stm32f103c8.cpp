@@ -34,15 +34,19 @@ hal::static_ref<hal::output_pin> status_led()
   return led;
 }
 
+hal::static_ref<hal::raw_spi_bus> spi_bus()
+{
+  // SPI1 on PA5 (clock), PA6 (CIPO) and PA7 (COPI)
+  static hal::stm32f1::spi spi1(hal::stm32f1::peripheral::spi1);
+  return spi1;
+}
+
 hal::static_ref<hal::spi_channel> spi_channel()
 {
-  // SPI1 on PA5 (clock), PA6 (CIPO) and PA7 (COPI), with chip select on PA4
   static hal::no_op_lock single_context;
-  static hal::spi_bus_manager spi1(
-    [] { return hal::stm32f1::spi(hal::stm32f1::peripheral::spi1); },
-    single_context);
+  static hal::spi_bus_manager manager(spi_bus(), single_context);
   static hal::stm32f1::output_pin chip_select({ .port = 'A', .pin = 4 });
-  static hal::spi_bus_channel channel(spi1, chip_select);
+  static hal::spi_bus_channel channel(manager, chip_select);
   return channel;
 }
 }  // namespace resources
