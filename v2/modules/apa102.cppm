@@ -21,6 +21,8 @@ import hal;
 import :color;
 
 namespace hal::display {
+using namespace mp_units::si::unit_symbols;
+
 /**
  * @brief APA102 driver: strip of RGB LEDs with a data and a clock line
  *
@@ -127,8 +129,7 @@ public:
    * `p_clock_rate`
    */
   explicit apa102(hal::ref<hal::spi_channel> p_spi [[clang::lifetimebound]],
-                  hal::hertz p_clock_rate = 1 *
-                                            mp_units::si::unit_symbols::MHz);
+                  hal::hertz p_clock_rate = 1 * MHz);
 
   /**
    * @brief Send a color to each LED, starting with the LED nearest the
