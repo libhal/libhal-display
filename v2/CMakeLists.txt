@@ -27,6 +27,10 @@ libhal_project_init()
 libhal_add_library(display
     MODULES
         modules/hal.display.cppm
+        modules/apa102.cppm
+        modules/color.cppm
+    SOURCES
+        src/apa102.cpp
 )
 
 target_link_libraries(display
@@ -39,7 +43,9 @@ libhal_apply_compile_options(display)
 libhal_install_library(display NAMESPACE libhal PACKAGE_NAME libhal-display)
 libhal_add_tests(display
     TEST_NAMES
-        main
+        apa102
+    MODULES
+        tests/test_display.cppm
     LINK_LIBRARIES
         libhal::libhal
         libhal::util
