@@ -27,6 +27,14 @@ namespace hal::display {
  * @warning Not tested on hardware yet. It passes its unit tests, but nobody
  * has run it on a real strip.
  *
+ * @warning Only use an SPI bus that transmits without the CPU's time, by DMA or
+ * by interrupts. A bus that polls needs the CPU for every byte. Any interrupt
+ * or thread that takes the CPU leaves a gap in the signal, and the LEDs can
+ * show the wrong colors. If the application can tolerate it, calling `write()`
+ * inside a critical section prevents the gaps on a bus that polls. We strongly
+ * recommend against that, because it holds up every interrupt and thread for
+ * the whole update: 2.2 ms for 60 LEDs.
+ *
  * Each LED on the strip takes the first color it receives and passes the rest
  * on to the next LED. The application keeps the pixels in an array and sends
  * the whole array for every change.
@@ -56,10 +64,10 @@ namespace hal::display {
  * The SPI bus must meet these requirements:
  *
  * - It can run at a clock rate between 2.64 MHz and 4.5 MHz.
- * - It sends the bytes of a transfer without pauses. A pause in the middle of a
- *   pulse changes the color, and a long one splits the update in two. A bus
- *   that uses DMA keeps sending while interrupts and other threads run. A bus
- *   that polls pauses whenever one of them takes the CPU.
+ * - It sends the bytes of a transfer without pauses, so it must use DMA or
+ *   interrupts. A pause in the middle of a pulse changes the color, and a long
+ *   one splits the update in two. A bus that uses interrupts has to have the
+ *   next byte ready in time: at 4.5 MHz, a byte takes 1.8 µs.
  * - It leaves the data line low after a transfer that ends with a 0 bit.
  *
  * Datasheet: https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf
