@@ -27,11 +27,11 @@ namespace hal::display {
  * @note Checked with a logic analyzer on an STM32F103, not on a real strip. The
  * signal was correct when the SPI bus used DMA.
  *
- * @warning Only use an SPI bus that transmits without the CPU's time, by DMA or
- * by interrupts. A bus that polls needs the CPU for every byte. Any interrupt
- * or thread that takes the CPU leaves a gap in the signal, and the LEDs can
- * show the wrong colors. A critical section doesn't reliably fix this: some
- * buses, such as the STM32F1's, leave a gap after every byte when they poll.
+ * @warning Only use an SPI bus that transmits without the CPU's time, by DMA. A
+ * bus that polls needs the CPU for every byte. Any interrupt or thread that
+ * takes the CPU leaves a gap in the signal, and the LEDs can show the wrong
+ * colors. A critical section doesn't reliably fix this: some buses, such as
+ * the STM32F1's, leave a gap after every byte when they poll.
  *
  * Each LED on the strip takes the first color it receives and passes the rest
  * on to the next LED. The application keeps the pixels in an array and sends
@@ -62,10 +62,9 @@ namespace hal::display {
  * The SPI bus must meet these requirements:
  *
  * - It can run at a clock rate between 2.64 MHz and 4.5 MHz.
- * - It sends the bytes of a transfer without pauses, so it must use DMA or
- *   interrupts. A pause in the middle of a pulse changes the color, and a long
- *   one splits the update in two. A bus that uses interrupts has to have the
- *   next byte ready in time: at 4.5 MHz, a byte takes 1.8 µs.
+ * - It sends the bytes of a transfer without pauses, so it must use DMA. A
+ *   pause in the middle of a pulse changes the color, and a long one splits
+ *   the update in two.
  * - It leaves the data line low after a transfer that ends with a 0 bit.
  *
  * Datasheet: https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf
