@@ -24,16 +24,14 @@ namespace hal::display {
 /**
  * @brief WS2812B driver: strip of RGB LEDs with a single data line
  *
- * @warning Not tested on hardware yet. It passes its unit tests, but nobody
- * has run it on a real strip.
+ * @note Checked with a logic analyzer on an STM32F103, not on a real strip. The
+ * signal was correct when the SPI bus used DMA.
  *
  * @warning Only use an SPI bus that transmits without the CPU's time, by DMA or
  * by interrupts. A bus that polls needs the CPU for every byte. Any interrupt
  * or thread that takes the CPU leaves a gap in the signal, and the LEDs can
- * show the wrong colors. If the application can tolerate it, calling `write()`
- * inside a critical section prevents the gaps on a bus that polls. We strongly
- * recommend against that, because it holds up every interrupt and thread for
- * the whole update: 2.2 ms for 60 LEDs.
+ * show the wrong colors. A critical section doesn't reliably fix this: some
+ * buses, such as the STM32F1's, leave a gap after every byte when they poll.
  *
  * Each LED on the strip takes the first color it receives and passes the rest
  * on to the next LED. The application keeps the pixels in an array and sends
