@@ -26,9 +26,6 @@ using namespace mp_units::si::unit_symbols;
 /**
  * @brief APA102 driver: strip of RGB LEDs with a data and a clock line
  *
- * @warning Not tested on hardware yet. It passes its unit tests, but nobody
- * has run it on a real strip.
- *
  * Each LED on the strip takes the first color it receives and passes the rest
  * on to the next LED. The application keeps the pixels in an array and sends
  * the whole array for every change. Pixels are stored the way the LEDs receive
