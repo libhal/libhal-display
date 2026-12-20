@@ -86,6 +86,26 @@ int main()
 {
   using namespace boost::ut;
 
+  "pixel keeps its color"_test = []() {
+    // Setup
+    constexpr rgb888 color{ .red = 1, .green = 2, .blue = 3 };
+
+    // Exercise
+    constexpr ws2812b::pixel pixel = color;
+    constexpr ws2812b::pixel off;
+
+    // Verify
+    expect(color == pixel.color());
+    expect(rgb888{} == off.color());
+    expect(pixel != off);
+    for (int i = 0; i < 256; i++) {
+      auto const level = static_cast<hal::byte>(i);
+      auto const inverse = static_cast<hal::byte>(255 - i);
+      rgb888 const mixed{ .red = level, .green = inverse, .blue = level };
+      expect(mixed == ws2812b::pixel(mixed).color()) << "level" << i;
+    }
+  };
+
   "constructor configures the bus and sends nothing"_test = []() {
     // Setup
     test::fake_spi_bus spi(72 * MHz);
@@ -120,12 +140,24 @@ int main()
       throws<hal::operation_not_supported>([&spi]() { ws2812b strip(spi); }));
   };
 
+  "constructor accepts the slowest clock rate"_test = []() {
+    // Setup: the bus runs at 2.656 MHz
+    test::fake_spi_bus spi(85 * MHz);
+
+    // Exercise
+    ws2812b strip(spi);
+
+    // Verify
+    expect(that % 1 == spi.settings.size());
+  };
+
   "write sends the exact bits of one LED"_test = []() {
     // Setup
     test::fake_spi_bus spi(72 * MHz);
     ws2812b strip(spi);
-    std::array const pixels{ rgb888{
-      .red = 0xFF, .green = 0xA0, .blue = 0x00 } };
+    std::array<ws2812b::pixel, 1> const pixels{
+      rgb888{ .red = 0xFF, .green = 0xA0, .blue = 0x00 },
+    };
 
     // Exercise
     strip.write(pixels);
@@ -148,11 +180,14 @@ int main()
       // Setup
       test::fake_spi_bus spi(source_clock * MHz);
       ws2812b strip(spi);
-      std::array const pixels{
+      std::array const colors{
         rgb888{ .red = 0x01, .green = 0x80, .blue = 0x55 },
         rgb888{ .red = 0xFF, .green = 0x00, .blue = 0xAA },
         rgb888{ .red = 0x12, .green = 0x34, .blue = 0x56 },
       };
+      std::array<ws2812b::pixel, 3> const pixels{ colors[0],
+                                                  colors[1],
+                                                  colors[2] };
 
       // Exercise
       strip.write(pixels);
@@ -164,11 +199,11 @@ int main()
         1e9 / static_cast<double>(rate.numerical_value_in(hal::hertz::unit));
       expect(that % 72 == wave.pulses.size());
       expect(wave.low_between_transfers);
-      expect(std::ranges::equal(pixels, decode(wave)));
+      expect(std::ranges::equal(colors, decode(wave)));
       for (auto const pulse : wave.pulses) {
         auto const length = pulse * bit_ns;
         expect((length >= 220 and length <= 380) or
-               (length >= 580 and length <= 950))
+               (length >= 580 and length <= 1000))
           << length << "ns high at a source clock of" << source_clock << "MHz";
       }
       for (auto const gap : wave.gaps) {
@@ -181,19 +216,18 @@ int main()
     }
   };
 
-  "write sends one transfer for each LED"_test = []() {
+  "write sends every LED in one transfer"_test = []() {
     // Setup
     test::fake_spi_bus spi(72 * MHz);
     ws2812b strip(spi);
-    std::vector<rgb888> const pixels(100);
+    std::vector<ws2812b::pixel> const pixels(100);
 
     // Exercise
     strip.write(pixels);
 
     // Verify
-    auto const led_transfers =
-      std::ranges::count(spi.transfers, 18U, &std::vector<hal::byte>::size);
-    expect(that % 100 == led_transfers);
-    expect(pixels == decode(read_waveform(spi.transfers)));
+    expect(that % 1800 == spi.transfers.at(0).size());
+    std::vector<rgb888> const off(100);
+    expect(std::ranges::equal(off, decode(read_waveform(spi.transfers))));
   };
 }

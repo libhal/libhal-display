@@ -26,18 +26,19 @@ void application()
 {
   using namespace std::chrono_literals;
   using hal::display::rgb888;
+  using hal::display::ws2812b;
 
   // Change this to the number of LEDs on the strip.
   constexpr std::size_t led_count = 8;
   constexpr hal::byte level = 16;
 
   auto spi = resources::spi_bus();
-  hal::display::ws2812b strip(spi);
+  ws2812b strip(spi);
 
-  std::array<rgb888, led_count> pixels{};
-  pixels[0].red = level;
-  pixels[1].green = level;
-  pixels[2].blue = level;
+  std::array<ws2812b::pixel, led_count> pixels{};
+  pixels[0] = rgb888{ .red = level };
+  pixels[1] = rgb888{ .green = level };
+  pixels[2] = rgb888{ .blue = level };
 
   while (true) {
     strip.write(pixels);

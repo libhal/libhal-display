@@ -34,11 +34,15 @@ import :ws2812b;
 // WS2812B, page 4:
 // https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf#page=4
 //
-// The low times can be longer than the datasheets say. The LEDs tell a 0 from
-// a 1 by the high time, and measured parts accept several microseconds of low
-// time between bits:
+// The low times and the high time of a 1 can be longer than the datasheets say.
+// The LEDs tell a 0 from a 1 by whether the high time is short or long, and
+// measured parts accept 5 µs for each of these:
 // https://wp.josh.com/2014/05/13/ws2812-neopixels-are-not-so-finicky-once-you-get-to-know-them/
 namespace hal::display {
+// write() sends an array of pixels as bytes, so there must be nothing between
+// them.
+static_assert(sizeof(ws2812b::pixel) == 18);
+
 ws2812b::ws2812b(hal::ref<hal::raw_spi_bus> p_spi)
   : m_spi(p_spi)
 {
@@ -50,50 +54,16 @@ ws2812b::ws2812b(hal::ref<hal::raw_spi_bus> p_spi)
                                         .bus_mode = hal::spi_mode::m0 };
   // One SPI bit is 379 ns, close to the longest pulse allowed for a 0.
   constexpr hal::hertz slowest = 2'640 * kHz;
-  // Three SPI bits are 949 ns, close to the longest pulse allowed for a 1.
-  // Below this, two SPI bits make a pulse of 633 ns or more. The older
-  // datasheet asks for 650 ns, but the measured parts accept 550 ns.
-  constexpr hal::hertz slowest_for_three_bits = 3'160 * kHz;
 
-  auto const rate = m_spi->clock_rate(settings);
-  if (rate < slowest) {
+  if (m_spi->clock_rate(settings) < slowest) {
     throw hal::operation_not_supported(this);
   }
-  m_one = (rate < slowest_for_three_bits) ? 0b01'1000 : 0b01'1100;
-
   m_spi->configure(settings);
 }
 
-void ws2812b::write(std::span<rgb888 const> p_pixels)
+void ws2812b::write(std::span<pixel const> p_pixels)
 {
-  // How many SPI bits make one color bit. The first and last of them are always
-  // 0, so the line is low whenever a transfer starts or ends, and a pause
-  // between transfers never changes the length of a pulse.
-  constexpr unsigned spi_bits_per_bit = 6;
-  // A 0 is high for one SPI bit.
-  constexpr hal::u32 zero = 0b01'0000;
-
-  for (auto const& pixel : p_pixels) {
-    // Green, red, blue, most significant bit first. Page 5:
-    // https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf#page=5
-    hal::u32 color = (hal::u32{ pixel.green } << 16U) |
-                     (hal::u32{ pixel.red } << 8U) | hal::u32{ pixel.blue };
-
-    std::array<hal::byte, (24 * spi_bits_per_bit) / 8> encoded;
-    // Every 4 color bits make 3 bytes.
-    for (std::size_t i = 0; i < encoded.size(); i += 3) {
-      hal::u32 spi_bits = 0;
-      for (int bit = 0; bit < 4; bit++) {
-        bool const is_one = hal::bit_is_set<hal::bit_mask::from(23)>(color);
-        spi_bits = (spi_bits << spi_bits_per_bit) | (is_one ? m_one : zero);
-        color <<= 1U;
-      }
-      encoded[i] = static_cast<hal::byte>(spi_bits >> 16U);
-      encoded[i + 1] = static_cast<hal::byte>(spi_bits >> 8U);
-      encoded[i + 2] = static_cast<hal::byte>(spi_bits);
-    }
-    m_spi->transfer({ encoded });
-  }
+  m_spi->transfer({ hal::as_bytes(p_pixels) });
 
   // Hold the line low for at least 280 µs, so the LEDs show their colors. At
   // 4.5 MHz a byte takes 1.78 µs, which makes this 284 µs. It is longer at
