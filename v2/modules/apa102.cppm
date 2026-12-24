@@ -20,7 +20,7 @@ import hal;
 
 import :color;
 
-namespace hal::display {
+namespace hal::display::inline v2 {
 using namespace mp_units::si::unit_symbols;
 
 /**
@@ -142,4 +142,4 @@ public:
 private:
   hal::ref<hal::spi_channel> m_spi;
 };
-}  // namespace hal::display
+}  // namespace hal::display::inline v2
