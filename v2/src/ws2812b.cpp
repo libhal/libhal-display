@@ -38,7 +38,7 @@ import :ws2812b;
 // The LEDs tell a 0 from a 1 by whether the high time is short or long, and
 // measured parts accept 5 µs for each of these:
 // https://wp.josh.com/2014/05/13/ws2812-neopixels-are-not-so-finicky-once-you-get-to-know-them/
-namespace hal::display {
+namespace hal::display::inline v2 {
 // write() sends an array of pixels as bytes, so there must be nothing between
 // them.
 static_assert(sizeof(ws2812b::pixel) == 18);
@@ -74,4 +74,4 @@ void ws2812b::write(std::span<pixel const> p_pixels)
     m_spi->transfer({ zeros });
   }
 }
-}  // namespace hal::display
+}  // namespace hal::display::inline v2

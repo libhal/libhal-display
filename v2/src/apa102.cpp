@@ -28,7 +28,7 @@ import scatter_span;
 
 import :apa102;
 
-namespace hal::display {
+namespace hal::display::inline v2 {
 // write() sends an array of pixels as bytes, so there must be nothing between
 // them.
 static_assert(sizeof(apa102::pixel) == 4);
@@ -77,4 +77,4 @@ void apa102::write(std::span<pixel const> p_pixels)
     end_frame_size -= size;
   }
 }
-}  // namespace hal::display
+}  // namespace hal::display::inline v2

@@ -16,7 +16,7 @@ export module hal.display:color;
 
 import hal;
 
-namespace hal::display {
+namespace hal::display::inline v2 {
 /**
  * @brief A color with 8 bits each of red, green and blue
  *
@@ -32,4 +32,4 @@ export struct rgb888
   /// Compare two colors
   constexpr bool operator==(rgb888 const&) const = default;
 };
-}  // namespace hal::display
+}  // namespace hal::display::inline v2

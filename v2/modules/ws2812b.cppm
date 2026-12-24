@@ -20,7 +20,7 @@ import hal;
 
 import :color;
 
-namespace hal::display {
+namespace hal::display::inline v2 {
 /**
  * @brief WS2812B driver: strip of RGB LEDs with a single data line
  *
@@ -171,4 +171,4 @@ public:
 private:
   hal::ref<hal::raw_spi_bus> m_spi;
 };
-}  // namespace hal::display
+}  // namespace hal::display::inline v2
